@@ -31,9 +31,9 @@ abstract class ScoutingEntry {
 }
 
 class PitScoutingEntry extends ScoutingEntry implements Exportable {
-    private final String drivetrainType;
-    private final double weightLbs;
-    private final boolean hasAutonomous;
+    private String drivetrainType;
+    private double weightLbs;
+    private boolean hasAutonomous;
 
     public PitScoutingEntry(int teamNumber, String scoutName, String timestamp, String drivetrainType, double weightLbs, boolean hasAutonomous) {
         super(teamNumber, scoutName, timestamp);
@@ -62,15 +62,19 @@ class PitScoutingEntry extends ScoutingEntry implements Exportable {
 }
 
 class MatchScoutingEntry extends ScoutingEntry implements Exportable {
-    private final int matchNumber;
-    private final MatchPhase strongestPhase;
-    private final int pointsContributed;
+    private int matchNumber;
+    private MatchPhase strongestPhase;
+    private int pointsContributed;
 
-    public MatchScoutingEntry(int teamNumber, String scoutName, String timestamp, int matchNumber, MatchPhase strongestPhase, int pointsContributed) {
+    public MatchScoutingEntry(int teamNumber, String scoutName, String timestamp, int matchNumber, MatchPhase strongestPhase, int pointsContributed) throws InvalidScoutingDataException{
         super(teamNumber, scoutName, timestamp);
         this.matchNumber = matchNumber;
         this.strongestPhase = strongestPhase;
         this.pointsContributed = pointsContributed;
+
+        if (pointsContributed < 0) {
+            throw new InvalidScoutingDataException("Points contributed cannot be negative!");
+        }
     }
 
     @Override
@@ -89,5 +93,11 @@ class MatchScoutingEntry extends ScoutingEntry implements Exportable {
                 String.valueOf(matchNumber),
                 String.valueOf(strongestPhase),
                 String.valueOf(pointsContributed));
+    }
+}
+
+class InvalidScoutingDataException extends Exception {
+    public InvalidScoutingDataException(String message) {
+        super(message);
     }
 }
